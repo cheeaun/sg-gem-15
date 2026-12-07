@@ -33,6 +33,35 @@ npm run dev
 # → http://localhost:8123/
 ```
 
+### Generate PMTiles DEM (optional)
+
+The viewer reads the COG directly, but the same terrain is also available as a
+MapLibre-ready `raster-dem` archive. This needs the [`pmtiles` CLI](https://github.com/protomaps/go-pmtiles/releases) on `PATH`:
+
+```bash
+.venv/bin/python pipeline/gem15_pmtiles.py            # z0–z14, WebP, Terrarium
+pmtiles serve data/gem15_singapore                   # optional local tile server
+```
+
+`singapore_dem.pmtiles` is a Terrarium-encoded (`h = R·256 + G + B/256 − 32768 m`)
+256 px tile pyramid in Web Mercator, one file served by HTTP range requests. In
+MapLibre:
+
+```json
+"dem": { "type": "raster-dem", "url": "pmtiles://https://…/singapore_dem.pmtiles", "encoding": "terrarium" }
+```
+
+Measured sizes on the current dataset:
+
+| Archive | Size | Note |
+| --- | --- | --- |
+| `singapore_dtm.tif` (COG) | 13.4 MB | Full 15 m source grid + 30/60/120/240 m overviews |
+| `singapore_dem.pmtiles` (z14, WebP) | 10.1 MB | 9.5 m/px, the first level finer than the 15 m source |
+
+The source is 15 m, at z≈13.35, so z14 is the first level that keeps every
+source sample. No-data is encoded as 0 m and heights are floored at 0 m, because
+Terrarium has no nodata value; reservoirs below sea level flatten.
+
 ## Deploy to GitHub Pages
 
 Pushes to `main` build and publish the site automatically. In the repository
