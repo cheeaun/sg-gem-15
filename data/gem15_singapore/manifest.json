@@ -1,19 +1,25 @@
 {
-  "source": "GEM-15 (Google Near-Global Elevation Models at 15m), dtm band",
+  "source": "GEM-15 v1.1 (Google Near-Global Elevation Models at 15m), dtm band",
+  "dataset_version": "1.1",
+  "earth_engine_asset": "projects/climate-and-sustainability/assets/gem-15_v1_1",
   "source_tiles": [
     "w103s1",
     "w104s1"
   ],
+  "source_urls": {
+    "w103s1": "https://storage.googleapis.com/climate-and-sustainability/gem-15_v1.1.0/p0_p100/w103s1/dtm/zall/mosaic.tif",
+    "w104s1": "https://storage.googleapis.com/climate-and-sustainability/gem-15_v1.1.0/p0_p100/w104s1/dtm/zall/mosaic.tif"
+  },
   "boundary_source": {
     "url": "https://raw.githubusercontent.com/georgique/world-geojson/c379575bd58081dbf849c9a11a1d278e483688a4/countries/singapore.json",
     "sha256": "44b16845dfd92e1e7c6389515f61f945a7b3aefb60620c9f7e3b678a5417a0cc"
   },
   "file": "singapore_dtm.tif",
   "format": "Cloud-Optimised GeoTIFF, Float32, DEFLATE + predictor 3, nodata NaN",
-  "sha256": "6397cf017ba049f8a60ab80e5f874113f75e24e539db9d1013e127505716f3fa",
-  "bytes": 13556767,
+  "sha256": "6d5ef298314191cbb95a770003b9c9a4167264984345bc21efcff7058f7aee5b",
+  "bytes": 13425907,
   "crs": "EPSG:32648 (UTM zone 48N)",
-  "vertical_datum": "EGM96 orthometric heights, meters",
+  "vertical_datum": "EGM2008 orthometric heights, meters",
   "tile_size": 256,
   "levels": [
     {
@@ -70,11 +76,11 @@
     "east": 104.09476530044932,
     "north": 1.4786030048561702
   },
-  "height_min": -32.877540588378906,
-  "height_max": 165.28257751464844,
+  "height_min": -36.32453155517578,
+  "height_max": 177.09791564941406,
   "min_land_height_m": -40.0,
   "clamped_low_cells": 0,
-  "below_zero_cells": 35436,
+  "below_zero_cells": 12258,
   "nodata": "NaN",
   "land_cells": {
     "col_min": 66,

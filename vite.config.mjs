@@ -10,7 +10,7 @@ export default defineConfig({
   base: './',
   // The pipeline writes the DEM into data/gem15_singapore. Treating data/ as the
   // public directory serves it from /gem15_singapore in dev and copies it into the
-  // build root, without a second 13.6 MB copy in the source tree.
+  // build root, without a second 13.4 MB copy in the source tree.
   publicDir: 'data',
   build: {
     target: 'es2022',

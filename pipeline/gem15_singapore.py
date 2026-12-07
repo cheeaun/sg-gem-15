@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gem15_singapore.py — download GEM-15 DTM, crop to Singapore, write a Cloud-Optimised GeoTIFF.
+gem15_singapore.py — download GEM-15 v1.1 DTM, crop to Singapore, write a Cloud-Optimised GeoTIFF.
 
 Output (in ./data/gem15_singapore/, or --out DIR):
   singapore_dtm.tif   Cloud-Optimised GeoTIFF (COG). Float32 metres, UTM 48N, NaN = no data.
@@ -11,9 +11,10 @@ Output (in ./data/gem15_singapore/, or --out DIR):
   manifest.json       grid/level geometry, height range, geographic bounds, boundary
                       checksum, SHA-256 of the COG, and the mask report.
 
-Heights: GEM-15 reports valid cells slightly below 0 m inside the land polygon
-(reservoirs, water surfaces, quarries). They are kept. Anything below MIN_LAND_HEIGHT_M
-is clamped to that floor and counted in the manifest.
+Heights are EGM2008 orthometric metres (GEM-15 v1.1; v1.0 used EGM96). GEM-15
+reports valid cells slightly below 0 m inside the land polygon (reservoirs,
+water surfaces, quarries). They are kept. Anything below MIN_LAND_HEIGHT_M is
+clamped to that floor and counted in the manifest.
 
 Mac requirements:  pip3 install rasterio pyproj numpy requests
 Usage:  python3 pipeline/gem15_singapore.py [--out DIR]
@@ -28,8 +29,8 @@ import numpy as np
 import requests
 
 GCS = (
-    "https://storage.googleapis.com/download/storage/v1/b/climate-and-sustainability/o/"
-    "gem-15%2Fp0_p100%2F{cell}%2Fdtm%2Fzall%2Fmosaic.tif?alt=media"
+    "https://storage.googleapis.com/climate-and-sustainability/"
+    "gem-15_v1.1.0/p0_p100/{cell}/dtm/zall/mosaic.tif"
 )
 CELLS = ["w103s1", "w104s1"]  # the two 1-degree GEM-15 cells touching Singapore
 
@@ -236,7 +237,7 @@ def write_cog(path, arr, transform, crs, source_note):
     staging = path + ".staging.tif"
     with rasterio.open(staging, "w", **profile) as dst:
         dst.write(arr, 1)
-        dst.update_tags(source=source_note, vertical_datum="EGM96 orthometric meters")
+        dst.update_tags(source=source_note, vertical_datum="EGM2008 orthometric meters")
     rio_copy(
         staging, path, driver="COG",
         compress="deflate", predictor=3, blocksize=COG_BLOCK,
@@ -309,7 +310,11 @@ def main():
     cog_path = os.path.join(out, cog_name)
     write_cog(
         cog_path, arr, transform, crs,
-        source_note="GEM-15 dtm band, cells: " + ",".join(CELLS),
+        source_note=(
+            "GEM-15 v1.1 dtm band "
+            "(projects/climate-and-sustainability/assets/gem-15_v1_1), cells: "
+            + ",".join(CELLS)
+        ),
     )
     import rasterio
 
@@ -334,15 +339,18 @@ def main():
 
     west, south, east, north = bounds_lonlat(transform, arr.shape[1], arr.shape[0], crs)
     manifest = {
-        "source": "GEM-15 (Google Near-Global Elevation Models at 15m), dtm band",
+        "source": "GEM-15 v1.1 (Google Near-Global Elevation Models at 15m), dtm band",
+        "dataset_version": "1.1",
+        "earth_engine_asset": "projects/climate-and-sustainability/assets/gem-15_v1_1",
         "source_tiles": CELLS,
+        "source_urls": {cell: GCS.format(cell=cell) for cell in CELLS},
         "boundary_source": {"url": BOUNDARY_URL, "sha256": BOUNDARY_SHA256},
         "file": cog_name,
         "format": "Cloud-Optimised GeoTIFF, Float32, DEFLATE + predictor 3, nodata NaN",
         "sha256": sha256_file(cog_path),
         "bytes": os.path.getsize(cog_path),
         "crs": "EPSG:32648 (UTM zone 48N)",
-        "vertical_datum": "EGM96 orthometric heights, meters",
+        "vertical_datum": "EGM2008 orthometric heights, meters",
         "tile_size": block,
         "levels": levels,
         "width": arr.shape[1],

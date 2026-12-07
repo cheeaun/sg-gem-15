@@ -15,7 +15,7 @@ produces the DEM it consumes.
 - **Commit the source and dataset, not the build.** `dist/`, `node_modules/`, and
   the virtualenv are ignored. `data/gem15_singapore/` is generated, but it is kept in
   the repository so the deployable build can be produced without re-downloading the
-  13.6 MB source window.
+  13.4 MB source window.
 - **No test suite.** Verification is a served page that loads without console
   errors, plus a visual check of the result — in dev and again from `dist/`.
 
@@ -38,7 +38,7 @@ produces the DEM it consumes.
 ```bash
 python3 -m venv .venv                                        # once
 .venv/bin/python -m pip install rasterio pyproj numpy requests
-.venv/bin/python pipeline/gem15_singapore.py                 # writes data/gem15_singapore (~13.6 MB)
+.venv/bin/python pipeline/gem15_singapore.py                 # writes data/gem15_singapore (~13.4 MB)
 npm install                                                  # once
 npm run dev                                                  # then open localhost:8123
 ```
@@ -62,12 +62,13 @@ read tile by tile through it. GitHub Pages honours `Range`.
 - `singapore_dtm.tif` — Float32 metres, UTM zone 48N, `NaN` no-data, 256 px tiles,
   DEFLATE with the floating-point predictor, and overviews at 30/60/120/240 m built
   by averaging. Level 0 is the source grid untouched. This is the only file the
-  viewer loads; the first view fetches about 1 MB of the 13.6 MB file.
+  viewer loads; the first view fetches about 1 MB of the 13.4 MB file.
 - `manifest.json` — grid and level geometry, height range, geographic and land
   bounds, boundary checksum, and the COG SHA-256.
 
-Heights are EGM96 orthometric metres. Valid cells below 0 m inside the land polygon
-(reservoirs, water surfaces, about 35,000 cells) are kept; anything below −40 m is
+Heights are EGM2008 orthometric metres (GEM-15 v1.1; v1.0 used EGM96). Valid cells
+below 0 m inside the land polygon (reservoirs, water surfaces, about 12,000 cells) are
+kept; anything below −40 m is
 clamped and counted in the manifest. GEM-15 has no data for several small southern
 islands (Pulau Jong, Pulau Tekukor, Pulau Hantu, the Sisters, Pulau Sudong, Pulau
 Pawai, Pulau Senang, Pulau Biola); the pipeline reports this and leaves them empty.
@@ -418,7 +419,7 @@ water surfaces.
 
 - **The COG is the only dataset.** No WebP, PNG or archive is written any more. The
   viewer reads `singapore_dtm.tif` by byte range and never loads the whole file: the
-  default view fetches about 1 MB of the 13.6 MB. Do not reintroduce a second encoded
+  default view fetches about 1 MB of the 13.4 MB. Do not reintroduce a second encoded
   format "for the first paint" — the overviews already serve that.
 - **The float predictor works, but only geotiff.js ≥ 2.1 does it.** Level 0 round-trips
   exactly through geotiff.js 2.1.3 with `Predictor: 3`; a decoder that ignores the
@@ -436,7 +437,7 @@ water surfaces.
   and checks its SHA-256. It takes all polygons in the file (main island and outlying
   islands), not just the first match. Changing the source means updating both the
   commit and the digest together.
-- **Negative land heights are real, not noise.** About 35,000 valid cells sit below
+- **Negative land heights are real, not noise.** About 12,000 valid cells sit below
   0 m inside the land polygon (reservoirs, water surfaces). They are kept. Anything
   below `MIN_LAND_HEIGHT_M` (-40 m) is clamped and counted in the manifest.
 - **`manifest.land_cells` is the fit.** `resetView()` fits the camera to the valid-cell
@@ -482,7 +483,8 @@ water surfaces.
   base map is on (`.credit.map-on`). Keep the element visible at every breakpoint.
   GEM-15 is CC-BY 4.0 and its required attribution is the exact phrase “This dataset
   is produced by Google”; link it to the Earth Engine catalog entry
-  (`projects_climate-and-sustainability_assets_gem-15_v1`), not the old Maps
+  (`projects_climate-and-sustainability_assets_gem-15_v1_1`), not the old Maps
   Elevation API page. The paper citation is Batchu et al. (2026),
-  doi:10.31223/X55N75.
+  doi:10.31223/X55N75; v1.1's destriping follows Elkhrachy (2026),
+  doi:10.31223/X5DV5N.
 - Vanilla DOM APIs; no dependencies beyond three.js.
