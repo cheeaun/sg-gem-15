@@ -12,7 +12,7 @@ An interactive 3D terrain of Singapore, built from Google's 15 m GEM-15 digital 
 
 - 3D relief of the whole island, with five colour ramps and a 10 m contour mode.
 - Hover cross-sections: north–south and east–west profiles for the point under the cursor, using the terrain's own colours.
-- OneMap base map in Default, Grey and Orthophoto styles, with opacity and blend controls.
+- Base map in Default, Grey (OneMap) and Satellite (Esri World Imagery) styles, with opacity and blend controls.
 - Flat 2D map or tilted 3D view, with adjustable vertical exaggeration.
 - Streams only the terrain needed for the current view from a 13.4 MB Cloud-Optimised GeoTIFF.
 
@@ -83,6 +83,7 @@ Citations:
 
 - Dataset: [GEM-15 v1.1 on Earth Engine](https://developers.google.com/earth-engine/datasets/catalog/projects_climate-and-sustainability_assets_gem-15_v1_1)
 - Base map: [OneMap](https://www.onemap.gov.sg/), © OneMap contributors | [Singapore Land Authority](https://www.sla.gov.sg/)
+- Satellite: [Esri World Imagery](https://www.esri.com/), © Esri, Vantor, Earthstar Geographics, and the GIS User Community
 
 ## Changelog
 

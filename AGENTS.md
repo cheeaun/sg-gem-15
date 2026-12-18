@@ -116,17 +116,20 @@ water surfaces.
   level is laid at `MAP_DETAIL_Y` above the overview, so zooming in gains street
   detail without ever leaving a hole. Tile textures are cached in `baseMap.textures`
   with LRU eviction above 260; `baseMap.pinned` protects tiles on screen.
-- The source is OneMap. `BASE_MAP_STYLES` holds the three styles: Default and
-  Grey come from `tiles.onemap.gov.sg/{Default,Grey}_HD_webp` as WebP; Orthophoto
-  is OneMap's `Satellite` set on `www.onemap.gov.sg`, which is still PNG and has no
-  WebP equivalent. `state.baseMapStyle` selects one, the style picker is built from
-  the same list, and every cache key carries the style id, so switching styles
-  cannot show a texture from the previous one. A style change builds the new
-  overview and detail off stage, then swaps both in one task while the old style
-  stays visible; clearing first would briefly show the coarse overview (large
-  labels) at a zoomed-in view. Textures stay cached per style, and a failed rebuild
-  leaves the previous style mounted. Keep the OneMap/SLA credit visible while the
-  layer is on.
+- The source is OneMap for Default and Grey, which come from
+  `tiles.onemap.gov.sg/{Default,Grey}_HD_webp` as WebP. OneMap's `Satellite`
+  endpoint now answers 403, so the Satellite style comes from Esri's World Imagery
+  service (`server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}`,
+  note the `{z}/{y}/{x}` order) with Esri/Vantor/Earthstar attribution. Each style
+  carries its own `credit` HTML; `state.baseMapStyle` selects one, the style picker
+  is built from the same list, and every cache key carries the style id, so
+  switching styles cannot show a texture from the previous one. A style change
+  builds the new overview and detail off stage, then swaps both in one task while
+  the old style stays visible; clearing first would briefly show the coarse
+  overview (large labels) at a zoomed-in view. Textures stay cached per style, and
+  a failed rebuild leaves the previous style mounted. Keep the active style's
+  credit visible while the layer is on: OneMap/SLA for the cartographic styles,
+  Esri/Vantor/Earthstar for Satellite.
 - Tile coordinates come from the manifest's geographic bounds, and
   `lonLatToWorld` maps lon/lat linearly onto the terrain's world extent — fine at
   this latitude, where Mercator and UTM differ by centimetres across 50 km.
@@ -479,8 +482,9 @@ water surfaces.
 - Copy is factual and short: no gesture instructions in the UI (the controls are
   discoverable), no marketing language, no emoji. State numbers instead of mood.
 - Both credits live in `.credit` at the foot of the legend: the GEM-15 line is
-  always visible, the OneMap/Singapore Land Authority line appears only while the
-  base map is on (`.credit.map-on`). Keep the element visible at every breakpoint.
+  always visible, the base-map line (OneMap/Singapore Land Authority, or
+  Esri/Vantor/Earthstar for Satellite) appears only while the base map is on
+  (`.credit.map-on`). Keep the element visible at every breakpoint.
   GEM-15 is CC-BY 4.0 and its required attribution is the exact phrase “This dataset
   is produced by Google”; link it to the Earth Engine catalog entry
   (`projects_climate-and-sustainability_assets_gem-15_v1_1`), not the old Maps

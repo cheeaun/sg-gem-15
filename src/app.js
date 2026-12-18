@@ -1254,24 +1254,27 @@ function setContourMode(on) {
 const COARSE_ZOOM = 12;    // overview sheet, 6 x 5 tiles over the island
 const MAP_MAX_ZOOM = 18;
 const DETAIL_BUDGET = 72;  // tiles permitted in one streamed level
-// OneMap serves its cartographic styles as WebP from the HD tile server. The
-// orthophoto is still a 256 px PNG set on the main server; there is no WebP
-// variant of Satellite, so this source is the exception.
+// OneMap serves its cartographic styles as WebP from the HD tile server. Its
+// Satellite endpoint now answers 403, so the satellite layer comes from Esri's
+// World Imagery service instead; its tile order is {z}/{y}/{x}.
 const BASE_MAP_STYLES = [
   {
     id: 'default',
     name: 'Default',
     tileUrl: (z, x, y) => `https://tiles.onemap.gov.sg/Default_HD_webp/${z}/${x}/${y}.webp`,
+    credit: 'Base map © <a href="https://www.onemap.gov.sg/" target="_blank" rel="noopener noreferrer">OneMap</a> contributors | <a href="https://www.sla.gov.sg/" target="_blank" rel="noopener noreferrer">Singapore Land Authority</a>',
   },
   {
     id: 'grey',
     name: 'Grey',
     tileUrl: (z, x, y) => `https://tiles.onemap.gov.sg/Grey_HD_webp/${z}/${x}/${y}.webp`,
+    credit: 'Base map © <a href="https://www.onemap.gov.sg/" target="_blank" rel="noopener noreferrer">OneMap</a> contributors | <a href="https://www.sla.gov.sg/" target="_blank" rel="noopener noreferrer">Singapore Land Authority</a>',
   },
   {
-    id: 'orthophoto',
-    name: 'Orthophoto',
-    tileUrl: (z, x, y) => `https://www.onemap.gov.sg/maps/tiles/Satellite/${z}/${x}/${y}.png`,
+    id: 'satellite',
+    name: 'Satellite',
+    tileUrl: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
+    credit: 'Satellite imagery © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>, Vantor, Earthstar Geographics, and the GIS User Community',
   },
 ];
 const baseMapStyle = () => (
@@ -1454,7 +1457,8 @@ function detailPlan(style) {
 
   // One tile level per halving of the view distance, never coarser than the
   // overview sheet and never finer than the tile set goes.
-  let z = Math.min(MAP_MAX_ZOOM, COARSE_ZOOM + Math.round(Math.log2(reference / distance)));
+  const maxZoom = style.maxZoom ?? MAP_MAX_ZOOM;
+  let z = Math.min(maxZoom, COARSE_ZOOM + Math.round(Math.log2(reference / distance)));
 
   // the ground the camera is actually looking at; the overview sheet fills in
   // beyond it
@@ -1576,11 +1580,16 @@ function clearBaseMapGroups() {
 
 let styleToken = 0;
 
+function applyBaseMapCredit() {
+  creditMapEl.innerHTML = baseMapStyle().credit;
+}
+
 async function changeBaseMapStyle(style) {
   if (!style || style.id === state.baseMapStyle) return;
   const previous = baseMapStyle();
   state.baseMapStyle = style.id;
   syncBaseMapStyleButtons();
+  applyBaseMapCredit();
   if (!state.terrain) return;
 
   if (!state.baseMapOn) {
@@ -1638,6 +1647,7 @@ async function changeBaseMapStyle(style) {
     // The previous style is still mounted; only the selection needs reverting.
     state.baseMapStyle = previous.id;
     syncBaseMapStyleButtons();
+    applyBaseMapCredit();
   } finally {
     if (token === styleToken) setBaseMapUiBusy(false);
   }
@@ -1718,6 +1728,7 @@ const blendField = document.getElementById('field-blend');
 const opacityInput = document.getElementById('opacity');
 const opacityOut = document.getElementById('opacity-out');
 const creditEl = document.getElementById('credit');
+const creditMapEl = creditEl.querySelector('.credit-map');
 const flatInput = document.getElementById('flatland');
 const contourInput = document.getElementById('contours');
 const view3dInput = document.getElementById('view3d');
@@ -3128,6 +3139,7 @@ async function load() {
   buildPaletteButtons();
   buildBaseMapStyleButtons();
   buildBlendModeButtons();
+  applyBaseMapCredit();
 
   let manifest;
   try {
